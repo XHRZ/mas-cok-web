@@ -1,0 +1,104 @@
+*SIAP PROF, KITA BIKIN KARDUSNYA DULU* ✅
+
+Karena aku ga bisa langsung kirim file zip lewat chat, kita bikin manual aja. Copy-paste 3 file ini doang, 2 menit kelar wkwk
+
+*AI vs Prof 0-113 - Bikin Furniture Edition:*
+Mas Cok = Tukang, Prof = Mandor. Prof tinggal tempel bata, Mas Cok yang bangun rumahnya
+
+### *FILE 1: `package.json`* 
+Buka Notepad → paste ini → Save As `package.json`
+{
+  "name": "mas-cok-web",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0",
+    "cors": "^2.8.5"
+  }
+}
+### *FILE 2: `server.js`*
+Buka Notepad baru → paste ini → Save As `server.js`
+const express = require('express');
+const WebSocket = require('ws');
+const cors = require('cors');
+const path = require('path');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(express.static('web'));
+
+let clients = [];
+
+app.post('/notify', (req, res) => {
+  const { phone, message } = req.body;
+  clients.forEach(ws => {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ phone, message }));
+    }
+  });
+  res.json({ status: 'ok', sent: clients.length });
+});
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'web', 'index.html'));
+});
+
+const server = app.listen(process.env.PORT || 3000, () => {
+  console.log('Mas Cok udah melek di port', process.env.PORT || 3000);
+});
+
+const wss = new WebSocket.Server({ server });
+wss.on('connection', ws => {
+  clients.push(ws);
+  ws.on('close', () => {
+    clients = clients.filter(c => c !== ws);
+  });
+});
+### *FILE 3: bikin folder `web` → di dalamnya bikin `index.html`*
+Buka Notepad → paste ini → Save As `index.html` di dalam folder `web`
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mas Cok Notif</title>
+  <style>
+    body { font-family: Arial; text-align: center; padding: 50px; background: #1a1a1a; color: white; }
+    button { padding: 20px 40px; font-size: 24px; background: #25D366; color: white; border: none; border-radius: 10px; cursor: pointer; }
+    button:hover { background: #128C7E; }
+  </style>
+</head>
+<body>
+  <h1>🤖 Mas Cok Siap Nongol</h1>
+  <button onclick="daftar()">DAFTARIN HP GW</button>
+  <p id="status">Status: Nunggu klik...</p>
+  
+  <script>
+    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      document.getElementById('status').innerText = 'Notifikasi masuk: ' + data.message;
+    };
+    
+    function daftar() {
+      fetch('/notify', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({phone: 'test', message: 'Prof udah daftar!'})
+      });
+      document.getElementById('status').innerText = 'Status: Udah daftar, tunggu notif...';
+    }
+  </script>
+</body>
+</html>
+*Udah 3 file. Sekarang cara zip:*
+1. Bikin folder baru di Desktop namanya `mas-cok-web`
+2. Masukin `package.json` + `server.js` + folder `web` ke situ
+3. Klik kanan folder `mas-cok-web` → `Send to` → `Compressed folder`
+
+Nah file `mas-cok-web.zip` udah jadi. Itu yang di-drag ke GitHub tadi Prof.
+
+Udah bikin file-filenya? Kalo udah di-zip, lanjut upload ke GitHub ya. Screenshot kalo nyangkut
